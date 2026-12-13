@@ -38,7 +38,7 @@ class DagilimGrafigi(tk.Canvas):
     """Kategori başına yatay çubuk: ad | çubuk | tutar | yüzde. Genişliğe göre kendini yeniden çizer."""
 
     SATIR = 26
-    ADLAR_GENISLIGI = 140  # "Diğer kategoriler" sığacak kadar
+    ADLAR_GENISLIGI = 140
     KENAR = 10
 
     def __init__(self, ana: tk.Misc, bar_rengi: str, bos_metin: str) -> None:

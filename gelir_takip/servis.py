@@ -16,19 +16,19 @@ from .models import KAYIT_SINIFLARI, TUR_GELIR, TUR_GIDER, VARSAYILAN_KATEGORILE
 class Hareket:
     """Tabloda gösterilecek tek satır: bir gider ya da ek gelir kaydı."""
 
-    tur: str  # TUR_GELIR | TUR_GIDER
+    tur: str
     kayit: Kayit
 
 
 @dataclass(frozen=True)
 class AylikRapor:
-    hareketler: list[Hareket]                # tarihe göre yeniden eskiye
-    maas: Maas | None                        # bu ay geçerli maaş kaydı (None: hiç girilmemiş)
+    hareketler: list[Hareket]
+    maas: Maas | None
     butce: AylikButce
-    kalan_karsilastirma: AyKarsilastirma     # "kalan" tutarının önceki aya göre değişimi
-    gider_karsilastirma: AyKarsilastirma     # toplam giderin önceki aya göre değişimi
-    onceki_butce: AylikButce                 # bir önceki ayın tablosu
-    onceki_veri_var: bool                    # önceki ayda maaş ya da kayıt var mı (yoksa karşılaştırma anlamsız)
+    kalan_karsilastirma: AyKarsilastirma
+    gider_karsilastirma: AyKarsilastirma
+    onceki_butce: AylikButce
+    onceki_veri_var: bool
 
 
 class ButceServisi:
@@ -37,8 +37,6 @@ class ButceServisi:
 
     def kapat(self) -> None:
         self._depo.kapat()
-
-    # ---- Maaş -------------------------------------------------------------
 
     def maas_ayarla(self, yil: int, ay: int, tutar: Decimal | str | float) -> Maas:
         """(yil, ay) ayından itibaren geçerli maaşı kaydeder; önceki aylar değişmez."""
@@ -52,8 +50,6 @@ class ButceServisi:
 
     def maas_gecmisi(self) -> list[Maas]:
         return self._depo.maaslar.tumu()
-
-    # ---- Gider / ek gelir kayıtları (tur: TUR_GIDER | TUR_GELIR) ------------
 
     def kayit_ekle(
         self, tur: str, tarih: date, tutar: Decimal | str | float, kategori: str, aciklama: str = ""
@@ -87,8 +83,6 @@ class ButceServisi:
                 gorulen.add(kategori.casefold())
         return liste
 
-    # ---- Rapor ---------------------------------------------------------------
-
     def _ay_butcesi(self, yil: int, ay: int) -> tuple[list[Kayit], list[Kayit], Maas | None, AylikButce]:
         gelirler = self._depo.gelirler.ay_listele(yil, ay)
         giderler = self._depo.giderler.ay_listele(yil, ay)
@@ -112,8 +106,6 @@ class ButceServisi:
             onceki_butce=onceki_butce,
             onceki_veri_var=onceki_maas is not None or bool(onceki_gelirler) or bool(onceki_giderler),
         )
-
-    # ---- Toplu silme ---------------------------------------------------------
 
     def veri_sayilari(self) -> VeriSayilari:
         """Kayıtlı gider / ek gelir / maaş adetleri (silmeden önce kullanıcıya göstermek için)."""

@@ -17,7 +17,6 @@ from . import tema
 from .formlar import KayitFormu, MaasFormu
 from .ozet_sekmesi import OzetSekmesi
 
-# (kolon id, başlık, genişlik, hizalama)
 _KOLONLAR = (
     ("tarih", "Tarih", 100, "center"),
     ("tur", "Tür", 80, "center"),
@@ -27,7 +26,6 @@ _KOLONLAR = (
 )
 
 
-# Başlığa tıklanınca tabloyu sıralama anahtarları. Tutar, ekranda göründüğü gibi işaretlidir (gider eksi).
 _SIRALAMA_ANAHTARLARI = {
     "tarih": lambda h: (h.kayit.tarih, h.kayit.id),
     "tur": lambda h: (TUR_ADLARI[h.tur], h.kayit.tarih),
@@ -50,7 +48,7 @@ class AnaPencere(ttk.Frame):
         self.servis = servis
         bugun = date.today()
         self.yil, self.ay = bugun.year, bugun.month
-        self.siralama = ("tarih", True)  # (kolon, azalan mı); varsayılan: en yeni tarih üstte
+        self.siralama = ("tarih", True)
 
         self._tema_ve_fontlar()
         self._ust_cubuk_olustur()
@@ -70,8 +68,6 @@ class AnaPencere(ttk.Frame):
         self._ay_widgetlarini_guncelle()
         self.yenile()
 
-    # ---- Görünüm kurulumu -------------------------------------------------
-
     def _tema_ve_fontlar(self) -> None:
         stil = ttk.Style(self)
         for ad in ("vista", "aqua", "clam"):
@@ -80,7 +76,6 @@ class AnaPencere(ttk.Frame):
                 break
         stil.configure("Treeview", rowheight=26)
 
-        # Tk, font nesnesini referans tutulmazsa siler; o yüzden özniteliklerde saklıyoruz
         varsayilan = tkfont.nametofont("TkDefaultFont")
         self._kalin_font = varsayilan.copy()
         self._kalin_font.configure(weight="bold")
@@ -148,7 +143,6 @@ class AnaPencere(ttk.Frame):
         ttk.Button(cubuk, text="＋ Ek Gelir Ekle", command=lambda: self.kayit_ekle(TUR_GELIR)).pack(
             side="left", padx=(6, 0)
         )
-        # Sağdan sola: Tümünü Sil | ayraç | Sil | Düzenle (yanlışlıkla basılmasın diye tehlikeli olan ayrı durur)
         self.tumunu_sil_dugmesi = ttk.Button(cubuk, text="Tümünü Sil…", command=self.tumunu_sil)
         self.tumunu_sil_dugmesi.pack(side="right")
         ttk.Separator(cubuk, orient="vertical").pack(side="right", fill="y", padx=12, pady=2)
@@ -190,7 +184,6 @@ class AnaPencere(ttk.Frame):
         self.tablo.bind("<Return>", lambda _olay: self.duzenle())
         self.tablo.bind("<Delete>", lambda _olay: self.sil())
 
-        # Ay boşsa tablonun üstünde görünen bilgi yazısı
         self.bos_etiket = ttk.Label(
             cerceve, text="Bu ay için gider veya ek gelir kaydı yok.", foreground=tema.SOLUK, background="white"
         )
@@ -209,8 +202,6 @@ class AnaPencere(ttk.Frame):
             self.ozet_degerleri[anahtar] = etiket
         self.kayit_sayisi_etiketi = ttk.Label(cerceve, foreground=tema.SOLUK)
         self.kayit_sayisi_etiketi.grid(row=2, column=0, columnspan=4, pady=(6, 0))
-
-    # ---- Ay seçimi --------------------------------------------------------
 
     def ay_sec(self, yil: int, ay: int) -> None:
         """(yil, ay)'a geçer. Yıl aralık dışındaysa seçim değişmez."""
@@ -240,10 +231,8 @@ class AnaPencere(ttk.Frame):
         try:
             yil = int(self.yil_var.get())
         except ValueError:
-            yil = self.yil  # geçersiz yazıldıysa eski yıla dön
+            yil = self.yil
         self.ay_sec(yil, self.ay)
-
-    # ---- Veriyi ekrana yansıtma -------------------------------------------
 
     def yenile(self, secili: str | None = None) -> None:
         """Seçili ayı veritabanından okuyup maaşı, tabloyu, özet sekmesini ve özet çubuğunu günceller.
@@ -253,7 +242,6 @@ class AnaPencere(ttk.Frame):
         rapor = self.servis.aylik_rapor(self.yil, self.ay)
         butce = rapor.butce
 
-        # Maaş bölümü
         if rapor.maas is None:
             self.maas_tutar_etiketi.configure(text="Girilmedi", foreground=tema.SOLUK)
             self.maas_not_etiketi.configure(text="Bu ay için bir maaş tanımlanmamış.")
@@ -268,7 +256,6 @@ class AnaPencere(ttk.Frame):
             )
             self.maas_dugmesi.configure(text="Maaşı Düzenle")
 
-        # Tablo
         kolon, azalan = self.siralama
         hareketler = sorted(rapor.hareketler, key=_SIRALAMA_ANAHTARLARI[kolon], reverse=azalan)
         self._basliklari_guncelle()
@@ -296,7 +283,6 @@ class AnaPencere(ttk.Frame):
             self.tablo.selection_set(secili)
             self.tablo.see(secili)
 
-        # Özet çubuğu (her sekmenin altında) ve Özet sekmesi
         self.ozet_degerleri["maas"].configure(text=para_bicimle(butce.maas))
         self.ozet_degerleri["ek_gelir"].configure(text=_tutar_metni(TUR_GELIR, butce.ek_gelir.toplam))
         self.ozet_degerleri["gider"].configure(text=_tutar_metni(TUR_GIDER, butce.gider.toplam))
@@ -308,8 +294,6 @@ class AnaPencere(ttk.Frame):
         )
         self.ozet_sekmesi.guncelle(rapor)
         self._secim_degisti()
-
-    # ---- İşlemler -----------------------------------------------------------
 
     def maas_duzenle(self) -> None:
         MaasFormu(self, self.servis, self.yil, self.ay, kaydedildi=self.yenile)
@@ -323,7 +307,7 @@ class AnaPencere(ttk.Frame):
             return
         tur, kayit_id = secili
         kayit = self.servis.kayit_getir(tur, kayit_id)
-        if kayit is None:  # başka yerden silinmiş
+        if kayit is None:
             self.yenile()
             return
         KayitFormu(self, self.servis, tur, self.yil, self.ay, kayit=kayit, kaydedildi=self._kayit_kaydedildi)
@@ -375,7 +359,7 @@ class AnaPencere(ttk.Frame):
         if self.siralama[0] == kolon:
             self.siralama = (kolon, not self.siralama[1])
         else:
-            self.siralama = (kolon, kolon == "tarih")  # tarih en yeni üstte, diğerleri A→Z / küçükten büyüğe
+            self.siralama = (kolon, kolon == "tarih")
         secim = self.tablo.selection()
         self.yenile(secili=secim[0] if secim else None)
 

@@ -23,8 +23,6 @@ def yeni(tur, tarih, tutar="100", kategori="Market", aciklama=""):
     return KAYIT_SINIFLARI[tur](tarih=tarih, tutar=tutar, kategori=kategori, aciklama=aciklama)
 
 
-# ---- Gelir / gider kayıtları (iki tablo aynı şekilde davranır) -----------------
-
 def test_ekle_ve_getir(depo, tur):
     kayitlar = depo.kayitlar(tur)
     kayit = kayitlar.ekle(yeni(tur, date(2026, 10, 4), "1234.56", "Freelance", "site işi"))
@@ -73,10 +71,10 @@ def test_sil(depo, tur):
 
 def test_ay_listele_sinirlari_dogru(depo, tur):
     kayitlar = depo.kayitlar(tur)
-    kayitlar.ekle(yeni(tur, date(2026, 9, 30)))   # önceki ay
-    kayitlar.ekle(yeni(tur, date(2026, 10, 1)))   # ay başı (dahil)
-    kayitlar.ekle(yeni(tur, date(2026, 10, 31)))  # ay sonu (dahil)
-    kayitlar.ekle(yeni(tur, date(2026, 11, 1)))   # sonraki ay
+    kayitlar.ekle(yeni(tur, date(2026, 9, 30)))
+    kayitlar.ekle(yeni(tur, date(2026, 10, 1)))
+    kayitlar.ekle(yeni(tur, date(2026, 10, 31)))
+    kayitlar.ekle(yeni(tur, date(2026, 11, 1)))
     assert [k.tarih for k in kayitlar.ay_listele(2026, 10)] == [date(2026, 10, 31), date(2026, 10, 1)]
 
 
@@ -95,24 +93,22 @@ def test_kullanilan_kategoriler_tekrarsiz(depo, tur):
     assert kayitlar.kullanilan_kategoriler() == ["alfa", "Zeta"]
 
 
-# ---- Maaş geçmişi ---------------------------------------------------------------
-
 def test_maas_yokken_none(depo):
     assert depo.maaslar.gecerli(2026, 10) is None
 
 
 def test_maas_sonraki_aylara_tasinir_oncekilere_gecmez(depo):
     depo.maaslar.ayarla(2026, 8, "30000")
-    assert depo.maaslar.gecerli(2026, 7) is None                       # öncesi: tanımsız
-    assert depo.maaslar.gecerli(2026, 8).tutar == Decimal("30000.00")  # başladığı ay
-    assert depo.maaslar.gecerli(2026, 12).tutar == Decimal("30000.00")  # yenisi girilene kadar taşınır
-    assert depo.maaslar.gecerli(2027, 3).tutar == Decimal("30000.00")   # yıl geçse de
+    assert depo.maaslar.gecerli(2026, 7) is None
+    assert depo.maaslar.gecerli(2026, 8).tutar == Decimal("30000.00")
+    assert depo.maaslar.gecerli(2026, 12).tutar == Decimal("30000.00")
+    assert depo.maaslar.gecerli(2027, 3).tutar == Decimal("30000.00")
 
 
 def test_zam_gecmis_aylari_degistirmez(depo):
     depo.maaslar.ayarla(2026, 8, "30000")
     depo.maaslar.ayarla(2026, 10, "35000")
-    assert depo.maaslar.gecerli(2026, 9).tutar == Decimal("30000.00")   # eski maaş
+    assert depo.maaslar.gecerli(2026, 9).tutar == Decimal("30000.00")
     assert depo.maaslar.gecerli(2026, 10).tutar == Decimal("35000.00")
     assert depo.maaslar.gecerli(2027, 1).tutar == Decimal("35000.00")
 
@@ -170,8 +166,6 @@ def test_dosyaya_kalici_yazar(tmp_path):
     d2.kapat()
 
 
-# ---- Toplu silme --------------------------------------------------------------
-
 def test_sayilar_bos_ve_dolu(depo):
     assert depo.sayilar() == VeriSayilari(0, 0, 0)
     assert depo.sayilar().toplam == 0
@@ -186,7 +180,7 @@ def test_sayilar_bos_ve_dolu(depo):
 def test_hepsini_sil_butun_tablolari_temizler_ve_sayilari_dondurur(depo):
     depo.gelirler.ekle(yeni("gelir", date(2026, 10, 1)))
     depo.giderler.ekle(yeni("gider", date(2026, 10, 2)))
-    depo.giderler.ekle(yeni("gider", date(2025, 3, 2)))     # farklı aylar/yıllar da silinir
+    depo.giderler.ekle(yeni("gider", date(2025, 3, 2)))
     depo.maaslar.ayarla(2025, 1, "100")
     depo.maaslar.ayarla(2026, 10, "200")
     silinen = depo.hepsini_sil()

@@ -8,7 +8,6 @@ from .hesaplama import onceki_ay
 from .models import TUR_GELIR, TUR_GIDER
 from .servis import ButceServisi
 
-# (ayın günü, tutar, kategori, açıklama). Günler her ayda geçerli olacak şekilde seçildi.
 _BU_AY = {
     TUR_GIDER: (
         (1, "12000", "Kira", "Daire kirası"),

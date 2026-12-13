@@ -20,15 +20,14 @@ class AylikOzet:
     adet: int = 0
     ortalama: Decimal = _SIFIR
     en_yuksek: Kayit | None = None
-    # kategori -> toplam, en büyük kategori önce
     kategori_toplamlari: dict[str, Decimal] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
 class AyKarsilastirma:
     onceki_toplam: Decimal
-    fark: Decimal                      # bu ay - önceki ay
-    yuzde_degisim: Decimal | None      # önceki ay 0 ise None
+    fark: Decimal
+    yuzde_degisim: Decimal | None
 
 
 def onceki_ay(yil: int, ay: int) -> tuple[int, int]:
@@ -87,9 +86,9 @@ class AylikButce:
     maas: Decimal
     ek_gelir: AylikOzet
     gider: AylikOzet
-    toplam_gelir: Decimal            # maaş + ek gelir
-    kalan: Decimal                   # toplam gelir - gider (aşılırsa negatif)
-    harcama_orani: Decimal | None    # gider / toplam gelir * 100; gelir yoksa None
+    toplam_gelir: Decimal
+    kalan: Decimal
+    harcama_orani: Decimal | None
 
 
 def butce_hesapla(
@@ -122,7 +121,7 @@ DIGER_KATEGORILER = "Diğer kategoriler"
 class KategoriPayi:
     kategori: str
     tutar: Decimal
-    yuzde: Decimal  # toplam içindeki pay (0-100, 1 basamak)
+    yuzde: Decimal
 
 
 def kategori_paylari(ozet: AylikOzet, en_fazla: int | None = None) -> list[KategoriPayi]:

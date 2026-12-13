@@ -6,3 +6,7 @@ dist/
 build/
 *.spec
 *.lnk
+.venv/
+venv/
+.vscode/
+.idea/

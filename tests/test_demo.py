@@ -14,13 +14,12 @@ def test_ornek_veri_maas_gider_ve_ek_gelir(bugun):
     ornek_veri_ekle(servis, bugun)
     rapor = servis.aylik_rapor(bugun.year, bugun.month)
     butce = rapor.butce
-    assert butce.maas == Decimal("32500.00")          # bu ay zamlı maaş
+    assert butce.maas == Decimal("32500.00")
     assert butce.ek_gelir.toplam == Decimal("4750.00")
     assert butce.gider.adet == 5
     assert butce.gider.toplam == Decimal("19600.00")
     assert butce.kalan == Decimal("17650.00")
     assert len(rapor.hareketler) == 6
-    # önceki ay eski maaşıyla: 30000 + 2500 - 18500 = 14000
     assert rapor.kalan_karsilastirma.onceki_toplam == Decimal("14000.00")
     assert rapor.kalan_karsilastirma.fark == Decimal("3650.00")
     assert rapor.kalan_karsilastirma.yuzde_degisim == Decimal("26.1")

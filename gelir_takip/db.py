@@ -52,7 +52,7 @@ class KayitDeposu:
 
     def __init__(self, baglanti: sqlite3.Connection, tablo: str, model: type[Kayit]) -> None:
         self._baglanti = baglanti
-        self._tablo = tablo  # yalnızca bu modüldeki sabit tablo adları gelir; kullanıcı girdisi değil
+        self._tablo = tablo
         self._model = model
 
     def _kayda(self, satir: sqlite3.Row) -> Kayit:
@@ -132,7 +132,7 @@ class MaasDeposu:
 
     def ayarla(self, yil: int, ay: int, tutar: Decimal | str | float) -> Maas:
         """(yil, ay) ayından itibaren geçerli maaşı kaydeder; o ayda kayıt varsa üzerine yazar."""
-        maas = Maas(yil=yil, ay=ay, tutar=tutar)  # doğrular
+        maas = Maas(yil=yil, ay=ay, tutar=tutar)
         with self._baglanti:
             self._baglanti.execute(
                 "INSERT OR REPLACE INTO maas (yil, ay, tutar_kurus) VALUES (?, ?, ?)",
@@ -167,7 +167,7 @@ class Depo:
 
     def __init__(self, yol: str | Path = ":memory:") -> None:
         if str(yol) != ":memory:":
-            yol = Path(yol).expanduser()  # cmd/PowerShell "~" açmaz
+            yol = Path(yol).expanduser()
             yol.parent.mkdir(parents=True, exist_ok=True)
         self._baglanti = sqlite3.connect(str(yol))
         self._baglanti.row_factory = sqlite3.Row

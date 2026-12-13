@@ -24,7 +24,7 @@ from gelir_takip.formatting import (
         (Decimal("1234567.89"), "1.234.567,89 ₺"),
         (Decimal("-500"), "−500,00 ₺"),
         (Decimal("-1234.5"), "−1.234,50 ₺"),
-        (Decimal("-0.001"), "0,00 ₺"),  # yuvarlayınca sıfır: "−0,00" yazılmaz
+        (Decimal("-0.001"), "0,00 ₺"),
     ],
 )
 def test_para_bicimle(tutar, beklenen):
@@ -43,8 +43,8 @@ def test_para_bicimle(tutar, beklenen):
         ("₺ 500", "500"),
         ("2.500,00 TL", "2500.00"),
         ("1.234.567", "1234567"),
-        ("1,234.56", "1234.56"),       # ABD biçimi: son ayraç ondalıktır
-        ("1,234,567", "1234567"),      # virgüllü binlik gruplar
+        ("1,234.56", "1234.56"),
+        ("1,234,567", "1234567"),
         ("1,234,567.89", "1234567.89"),
         ("1.234.567,89", "1234567.89"),
         ("12,5", "12.5"),
@@ -60,7 +60,7 @@ def test_para_ayristir(metin, beklenen):
     [
         "", "   ", "abc", "12,3,4x",
         "NaN", "Infinity", "-Infinity",
-        "1,234",      # 1,234 = 1 lira 23,4 kuruş demek olurdu; sessizce 1,23 yapma, kullanıcıya sor
+        "1,234",
         "10,005", "1234.567", "1.234,567", "1e-3",
         "1,2.3,4",
     ],
@@ -113,6 +113,6 @@ def test_turkce_siralama():
 
 def test_turkce_siralama_buyuk_kucuk_harf_ayni():
     assert tr_siralama_anahtari("ÇAY") == tr_siralama_anahtari("çay")
-    assert tr_siralama_anahtari("IŞIK") == tr_siralama_anahtari("ışık")   # I -> ı
-    assert tr_siralama_anahtari("İNCE") == tr_siralama_anahtari("ince")   # İ -> i
+    assert tr_siralama_anahtari("IŞIK") == tr_siralama_anahtari("ışık")
+    assert tr_siralama_anahtari("İNCE") == tr_siralama_anahtari("ince")
     assert tr_siralama_anahtari("ı") < tr_siralama_anahtari("i")

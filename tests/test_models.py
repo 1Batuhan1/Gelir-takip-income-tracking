@@ -49,7 +49,7 @@ def test_gelir_ve_gider_birbirine_esit_degil():
 
 def test_maas_gecerli_ve_sifir_olabilir():
     assert Maas(2026, 10, "32500.5").tutar == Decimal("32500.50")
-    assert Maas(2026, 10, 0).tutar == Decimal("0.00")  # örn. işsizlik dönemi
+    assert Maas(2026, 10, 0).tutar == Decimal("0.00")
 
 
 @pytest.mark.parametrize("yil, ay, tutar", [(2026, 0, 100), (2026, 13, 100), (1999, 1, 100), (2026, 1, -1), (2026, 1, "x")])

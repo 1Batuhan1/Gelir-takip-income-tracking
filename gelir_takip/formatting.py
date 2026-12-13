@@ -12,7 +12,7 @@ AY_ADLARI = (
 )
 
 _BINLIK_NOKTALI = re.compile(r"^\d{1,3}(\.\d{3})+$")
-_BINLIK_VIRGULLU = re.compile(r"^\d{1,3}(,\d{3}){2,}$")  # tek virgül ondalık sayılır, en az iki grup şart
+_BINLIK_VIRGULLU = re.compile(r"^\d{1,3}(,\d{3}){2,}$")
 
 
 def ay_adi(ay: int) -> str:
@@ -58,16 +58,16 @@ def para_ayristir(metin: str) -> Decimal:
         raise ValueError("Tutar boş olamaz.")
 
     if "," in temiz and "." in temiz:
-        if temiz.rfind(",") > temiz.rfind("."):   # 1.234,56
+        if temiz.rfind(",") > temiz.rfind("."):
             temiz = temiz.replace(".", "").replace(",", ".")
-        else:                                       # 1,234.56
+        else:
             temiz = temiz.replace(",", "")
     elif "," in temiz:
-        if _BINLIK_VIRGULLU.match(temiz):           # 1,234,567
+        if _BINLIK_VIRGULLU.match(temiz):
             temiz = temiz.replace(",", "")
-        else:                                       # 12,5
+        else:
             temiz = temiz.replace(",", ".")
-    elif _BINLIK_NOKTALI.match(temiz):              # 1.234.567
+    elif _BINLIK_NOKTALI.match(temiz):
         temiz = temiz.replace(".", "")
 
     try:

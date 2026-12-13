@@ -10,7 +10,7 @@ SOLUK = "#6b6b6b"
 
 KART_ZEMIN = "white"
 KART_CERCEVE = "#c8ccd0"
-IZ_RENGI = "#e9edf2"      # çubuk grafiklerinin boş kısmı
+IZ_RENGI = "#e9edf2"
 BAR_GIDER = "#e0847c"
 BAR_GELIR = "#6cbf86"
 

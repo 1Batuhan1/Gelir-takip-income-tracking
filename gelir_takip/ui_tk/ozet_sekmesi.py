@@ -31,7 +31,6 @@ class OzetSekmesi(ttk.Frame):
         self.columnconfigure(0, weight=1, uniform="ozet")
         self.columnconfigure(1, weight=1, uniform="ozet")
 
-        # Tk, font nesnesini referans tutulmazsa siler
         self._baslik_font = tkfont.nametofont("TkDefaultFont").copy()
         self._baslik_font.configure(weight="bold")
 
@@ -82,8 +81,6 @@ class OzetSekmesi(ttk.Frame):
         )
         self.gelir_grafigi = DagilimGrafigi(sag, tema.BAR_GELIR, "Bu ay ek gelir kaydı yok.")
         self.gelir_grafigi.grid(row=3, column=0, sticky="ew")
-
-    # ---- Veriyi yansıtma ----------------------------------------------------
 
     def guncelle(self, rapor: AylikRapor) -> None:
         butce, onceki = rapor.butce, rapor.onceki_butce

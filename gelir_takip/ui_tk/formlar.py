@@ -56,10 +56,10 @@ class _Diyalog(tk.Toplevel):
             self.wait_visibility()
             self.grab_set()
         except tk.TclError:
-            pass  # bazı ortamlarda pencere henüz görünür değil; modal olmadan da çalışır
+            pass
         ilk_alan.focus_set()
 
-    def kaydet(self) -> None:  # alt sınıflar doldurur
+    def kaydet(self) -> None:
         raise NotImplementedError
 
 
@@ -129,7 +129,7 @@ class MaasFormu(_Diyalog):
 
     def _gecmisi_yenile(self) -> None:
         self.gecmis.delete(*self.gecmis.get_children())
-        for maas in reversed(self.servis.maas_gecmisi()):  # en yeni üstte
+        for maas in reversed(self.servis.maas_gecmisi()):
             self.gecmis.insert(
                 "", "end", iid=f"{maas.yil}-{maas.ay}", values=(ay_etiketi(maas.yil, maas.ay), para_bicimle(maas.tutar))
             )
@@ -225,7 +225,7 @@ class KayitFormu(_Diyalog):
                 if not self.servis.kayit_guncelle(self.tur, kayit_id, tarih, tutar, kategori, aciklama):
                     self.hata_var.set("Bu kayıt artık yok (silinmiş olabilir).")
                     return
-        except ValueError as hata:  # GecersizKayitHatasi dahil
+        except ValueError as hata:
             self.hata_var.set(str(hata))
             return
         self.destroy()

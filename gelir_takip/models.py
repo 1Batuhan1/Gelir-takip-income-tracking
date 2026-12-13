@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
-TUR_GELIR = "gelir"  # maaş dışındaki gelirler (freelance, kira geliri ...)
+TUR_GELIR = "gelir"
 TUR_GIDER = "gider"
 TUR_ADLARI = {TUR_GELIR: "Ek gelir", TUR_GIDER: "Gider"}
 

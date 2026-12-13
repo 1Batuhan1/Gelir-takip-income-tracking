@@ -24,8 +24,6 @@ def gider(tarih, tutar, kategori="Market"):
     return Gider(tarih=tarih, tutar=tutar, kategori=kategori)
 
 
-# ---- Aylık özet --------------------------------------------------------------
-
 def test_bos_ay_ozeti_sifir():
     ozet = aylik_ozet([], 2026, 10)
     assert ozet.toplam == Decimal("0.00")
@@ -85,8 +83,6 @@ def test_ay_gecisleri():
     assert sonraki_ay(2026, 10) == (2026, 11)
 
 
-# ---- Karşılaştırma -----------------------------------------------------------
-
 def test_karsilastir_artis_ve_dusus():
     onceki = aylik_ozet([g(date(2026, 9, 1), "1000")], 2026, 9)
     artis = karsilastir(aylik_ozet([g(date(2026, 10, 1), "1250")], 2026, 10), onceki)
@@ -110,8 +106,6 @@ def test_degisim_onceki_negatifse_yuzde_yok():
     assert sonuc.yuzde_degisim is None
 
 
-# ---- Bütçe: maaş + ek gelir - gider = kalan ------------------------------------
-
 def test_butce_maas_ek_gelir_ve_giderden_kalan():
     maas = Maas(2026, 8, "30000")
     gelirler = [g(date(2026, 10, 12), "4750")]
@@ -122,14 +116,14 @@ def test_butce_maas_ek_gelir_ve_giderden_kalan():
     assert b.gider.toplam == Decimal("16200.00")
     assert b.toplam_gelir == Decimal("34750.00")
     assert b.kalan == Decimal("18550.00")
-    assert b.harcama_orani == Decimal("46.6")  # 16200 / 34750
+    assert b.harcama_orani == Decimal("46.6")
 
 
 def test_butce_maas_girilmemisse_sifir_sayilir():
     b = butce_hesapla(None, [], [gider(date(2026, 10, 1), "500")], 2026, 10)
     assert b.maas == Decimal("0.00")
     assert b.kalan == Decimal("-500.00")
-    assert b.harcama_orani is None  # gelir yok: oran anlamsız
+    assert b.harcama_orani is None
 
 
 def test_butce_giderler_maasi_asarsa_kalan_negatif():
@@ -145,8 +139,6 @@ def test_butce_baska_ayin_kayitlari_karismaz():
     assert b.kalan == Decimal("900.00")
 
 
-# ---- Servis uçtan uca ----------------------------------------------------------
-
 def yeni_servis():
     return ButceServisi(depo=Depo(":memory:"))
 
@@ -158,10 +150,9 @@ def test_servis_rapor_maas_tasinir_ve_giderler_dusulur():
     s.kayit_ekle("gider", date(2026, 10, 5), "12000", "Kira", "zamlı")
     s.kayit_ekle("gelir", date(2026, 10, 12), "500", "Freelance")
     rapor = s.aylik_rapor(2026, 10)
-    assert rapor.maas == Maas(2026, 8, "30000")  # Ağustos'tan beri geçerli
+    assert rapor.maas == Maas(2026, 8, "30000")
     assert rapor.butce.kalan == Decimal("18500.00")
-    assert [h.tur for h in rapor.hareketler] == ["gelir", "gider"]  # tarihe göre yeniden eskiye
-    # önceki ay (Eylül): 30000 - 10000 = 20000 -> bu ay 18500: fark -1500, %-7,5
+    assert [h.tur for h in rapor.hareketler] == ["gelir", "gider"]
     assert rapor.kalan_karsilastirma.onceki_toplam == Decimal("20000.00")
     assert rapor.kalan_karsilastirma.fark == Decimal("-1500.00")
     assert rapor.kalan_karsilastirma.yuzde_degisim == Decimal("-7.5")
@@ -216,7 +207,7 @@ def test_servis_gecersiz_kayit_hata_verir_ve_kaydetmez():
 def test_servis_kategoriler_tur_basina_varsayilan_ve_ozel_tekrarsiz():
     s = yeni_servis()
     s.kayit_ekle("gider", date(2026, 10, 1), "10", "Evcil Hayvan")
-    s.kayit_ekle("gider", date(2026, 10, 2), "10", "market")  # varsayılanın küçük harfli hali
+    s.kayit_ekle("gider", date(2026, 10, 2), "10", "market")
     kategoriler = s.kategoriler("gider")
     assert "Evcil Hayvan" in kategoriler
     assert [k.casefold() for k in kategoriler].count("market") == 1
@@ -225,8 +216,6 @@ def test_servis_kategoriler_tur_basina_varsayilan_ve_ozel_tekrarsiz():
     s.kapat()
 
 
-# ---- Kategori payları -----------------------------------------------------------
-
 def test_kategori_paylari_yuzde_ve_siralama():
     liste = [
         gider(date(2026, 10, 1), "12000", "Kira"),
@@ -234,10 +223,10 @@ def test_kategori_paylari_yuzde_ve_siralama():
         gider(date(2026, 10, 3), "900", "Ulaşım"),
         gider(date(2026, 10, 4), "900", "Market"),
     ]
-    paylar = kategori_paylari(aylik_ozet(liste, 2026, 10))  # toplam 18000
+    paylar = kategori_paylari(aylik_ozet(liste, 2026, 10))
     assert [(p.kategori, p.tutar, p.yuzde) for p in paylar] == [
         ("Kira", Decimal("12000.00"), Decimal("66.7")),
-        ("Market", Decimal("5100.00"), Decimal("28.3")),   # 4200 + 900 birleşir
+        ("Market", Decimal("5100.00"), Decimal("28.3")),
         ("Ulaşım", Decimal("900.00"), Decimal("5.0")),
     ]
 
@@ -251,7 +240,7 @@ def test_kategori_paylari_en_fazla_ile_gruplar():
              (("A", "500"), ("B", "300"), ("C", "100"), ("D", "60"), ("E", "40"))]
     paylar = kategori_paylari(aylik_ozet(liste, 2026, 10), en_fazla=3)
     assert [p.kategori for p in paylar] == ["A", "B", DIGER_KATEGORILER]
-    assert paylar[2].tutar == Decimal("200.00")      # C + D + E
+    assert paylar[2].tutar == Decimal("200.00")
     assert paylar[2].yuzde == Decimal("20.0")
     assert sum(p.tutar for p in paylar) == Decimal("1000.00")
 
@@ -260,8 +249,6 @@ def test_kategori_paylari_en_fazla_yeterliyse_gruplamaz():
     liste = [gider(date(2026, 10, 1), "100", "A"), gider(date(2026, 10, 2), "100", "B")]
     assert [p.kategori for p in kategori_paylari(aylik_ozet(liste, 2026, 10), en_fazla=2)] == ["A", "B"]
 
-
-# ---- Servis: genişletilmiş rapor ve toplu silme -----------------------------------
 
 def test_rapor_gider_karsilastirmasi_ve_onceki_butce():
     s = yeni_servis()
@@ -280,7 +267,7 @@ def test_rapor_onceki_ay_bossa_veri_yok_isaretlenir():
     s = yeni_servis()
     s.kayit_ekle("gider", date(2026, 10, 5), "100", "Market")
     assert s.aylik_rapor(2026, 10).onceki_veri_var is False
-    s.maas_ayarla(2026, 9, "1000")  # önceki ayda maaş tanımlıysa karşılaştırma anlamlı
+    s.maas_ayarla(2026, 9, "1000")
     assert s.aylik_rapor(2026, 10).onceki_veri_var is True
     s.kapat()
 
