@@ -1,92 +1,107 @@
-# Gelir Takip
+<div align="center">
 
-Aylık maaş, gider ve ek gelir takibi: **Kalan = Maaş + Ek gelir − Giderler** (Python, masaüstü).
+# 💰 Gelir Takip
 
-**Maaş kuralı:** Maaş bir kez girilir ve yenisi girilene kadar sonraki aylara taşınır. Zam olunca
-"bu aydan itibaren" yeni tutar girilir; önceki aylar eski maaşıyla kalır, geçmiş hesaplar bozulmaz.
+**Aylık maaş, gider ve ek gelirini tek pencerede takip et; ay sonunda ne kalacağını anında gör.**
 
-**Strateji:** önce Tkinter ile hızlıca çalışan bir sürüm, sonra aynı çekirdeğin üzerine
-PySide6 ile profesyonel görünümlü arayüz. Bunun mümkün olması için arayüz ile iş mantığı
-baştan ayrı tutulur; PySide6'ya geçerken yalnızca `ui_*` klasörü yeniden yazılır.
+`Kalan = Maaş + Ek gelir − Giderler`
 
-## Yapı
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Tkinter](https://img.shields.io/badge/Arayüz-Tkinter-2C5BB4)
+![SQLite](https://img.shields.io/badge/Veri-SQLite-003B57?logo=sqlite&logoColor=white)
+![Testler](https://img.shields.io/badge/testler-142%20geçiyor-2EA44F?logo=pytest&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)
 
+<img src="docs/kayitlar.png" alt="Kayıtlar sekmesi: ayın gider ve ek gelir listesi, altta maaş, ek gelir, giderler ve kalan özeti" width="760">
+
+</div>
+
+---
+
+## ✨ Özellikler
+
+- **Maaş bir kez girilir, sonraki aylara kendiliğinden taşınır.** Zam aldığında "bu aydan itibaren" yeni tutarı girersin; geçmiş aylar eski maaşıyla kalır, eski hesaplar bozulmaz.
+- **Gider ve ek gelir kayıtları:** kira, fatura, market, freelance gelir… Her kayıt tarih, kategori ve açıklamayla tutulur.
+- **Özet sekmesi:** önceki aya göre kalan ve gider değişimi, harcama oranı çubuğu, en yüksek gider ve kategori dağılımları.
+- **Türkçe biçimler:** `1.234,56 ₺` ve `GG.AA.YYYY`. Tutar girişinde `1.234,56`, `1234,56`, `1,234.56` ve `₺ 500` kabul edilir. Belirsiz girişler (ör. `1,234`) sessizce yuvarlanmaz, düzeltmen istenir.
+- **Türkçe sıralama:** tablo başlığına tıklayınca sütuna göre sıralanır; `ı`, `İ`, `ş` gibi harfler doğru yere düşer.
+- **Klavye kısayolları:** `Enter` düzenle, `Delete` sil, `Ctrl+←` / `Ctrl+→` önceki / sonraki ay.
+- **Verilerin sende kalır:** her şey bilgisayarındaki tek bir SQLite dosyasında tutulur. İnternet bağlantısı ya da hesap gerekmez.
+- **Ek paket gerektirmez:** yalnızca Python'ın standart kütüphanesini kullanır.
+
+<div align="center">
+<img src="docs/ozet.png" alt="Özet sekmesi: önceki aya göre karşılaştırma, harcama oranı, gider ve ek gelir dağılımı" width="760">
+</div>
+
+## 🚀 Hızlı başlangıç
+
+Python 3.10 veya üstü yeterli; Tkinter Python ile birlikte gelir (Linux'ta gerekirse `sudo apt install python3-tk`).
+
+```bash
+git clone https://github.com/1Batuhan1/Gelir-takip-income-tracking.git
+cd Gelir-takip-income-tracking
+
+python -m gelir_takip --demo   # örnek verilerle dene, hiçbir şey kaydedilmez
+python -m gelir_takip          # gerçek kullanım
 ```
-gelir_takip/
-  models.py       Gider / Gelir (ek gelir) kaydı, Maas (geçerlilik başlangıcı ile) + doğrulama
-  formatting.py   1.234,56 ₺ / GG.AA.YYYY biçimleme ve ayrıştırma
-  db.py           SQLite: gelir, gider, maas tabloları (tutarlar kuruş cinsinden tamsayı)
-  hesaplama.py    aylık özet, bütçe (kalan, harcama oranı), ay karşılaştırma
-  servis.py       arayüzlerin tek giriş noktası (ButceServisi)
-  demo.py         --demo için örnek veri
-  ui_tk/          Tkinter arayüzü (ana_pencere, formlar, ozet_sekmesi, grafikler, tema)
-  ui_qt/          (Adım 11)   PySide6 arayüzü
-tests/            pytest
-```
 
-Arayüz yalnızca `ButceServisi` ve `formatting` ile konuşur; SQLite'ı ya da hesaplamayı bilmez.
+| Komut | Ne yapar |
+|---|---|
+| `python -m gelir_takip` | Verileri `~/.gelir_takip/gelir.db` dosyasında tutar |
+| `python -m gelir_takip --demo` | Örnek verilerle açılır, veriler yalnızca bellekte durur |
+| `python -m gelir_takip --db yol/gelir.db` | Başka bir veritabanı dosyası kullanır |
 
-## Gereksinimler
+## 📖 Kullanım
 
-- Python 3.10+
-- Çekirdek için ek paket yok. Testler için: `pip install -r requirements.txt`
-- Tkinter Python ile gelir (Linux'ta gerekirse `sudo apt install python3-tk`)
+1. **Maaş Gir / Maaşı Düzenle** ile o aydan itibaren geçerli maaşı gir.
+2. **＋ Gider Ekle** ve **＋ Ek Gelir Ekle** ile kayıtlarını ekle.
+3. Ayın sonunda ne kalacağını alttaki özette, ayrıntıları **Özet** sekmesinde gör.
 
-## Uygulamayı çalıştırma
+- **Maaş geçmişi:** maaş formunda hangi aydan itibaren hangi maaşın geçerli olduğu listelenir. Yanlış girilen kayıt kaldırılırsa o aydan sonrası için bir önceki maaş geçerli olur.
+- **Tümünü Sil…:** baştan başlamak için tüm aylardaki gider, ek gelir ve maaş geçmişini siler. Önce kaç kaydın silineceğini gösterip onay ister (varsayılan düğme "Hayır"). **Geri alınamaz.**
 
-```
-python -m gelir_takip --demo     # örnek verilerle aç (kayıt tutmaz, deneme için)
-python -m gelir_takip            # gerçek kullanım: ~/.gelir_takip/gelir.db
-python -m gelir_takip --db yol/gelir.db   # başka bir veritabanı dosyası
-```
+## 📦 Windows için .exe
 
-Kullanım: **Maaşı Düzenle** ile maaş girilir; **＋ Gider Ekle / ＋ Ek Gelir Ekle** ile kayıt eklenir.
-Satıra çift tıkla ya da `Enter` = düzenle, `Delete` = sil, `Ctrl+←` / `Ctrl+→` = önceki / sonraki ay.
-Tablo başlığına tıklayınca o sütuna göre sıralanır (tekrar tıklayınca yön döner; Türkçe harf sırasıyla).
+Python kurulu olmayan bir bilgisayarda çift tıklayarak açılan tek dosya oluşturmak için:
 
-- **Tutar girişi:** `1.234,56`, `1234,56`, `1,234.56`, `₺ 500` kabul edilir. Belirsiz girişler (ör. `1,234`) sessizce
-  yuvarlanmaz, düzeltmeniz istenir. **Tarih:** `04.10.2026`, `04/10/2026`, `04-10-2026`.
-- **Maaş geçmişi:** Maaş formunda hangi aydan itibaren hangi maaşın girildiği listelenir; yanlış girilen kayıt
-  buradan kaldırılabilir (o aydan sonrası için bir önceki maaş geçerli olur).
-
-- **Özet sekmesi:** önceki aya göre kalan ve gider değişimi, harcama oranı çubuğu, gider özeti
-  (adet, ortalama, en yüksek) ve kategori dağılımları.
-- **Tümünü Sil…:** hesaplamaya baştan başlamak için TÜM aylardaki gider, ek gelir ve maaş geçmişini siler.
-  Silmeden önce kaç kaydın gideceği gösterilir ve onay istenir (varsayılan buton "Hayır"). Geri alınamaz.
-
-## Exe oluşturma (Windows)
-
-Python kurulu olmayan bir bilgisayarda da çift tıklayarak açılan tek dosya:
-
-```
+```bash
 pip install pyinstaller
-cd gelir-takip
 python -m PyInstaller --noconfirm --onefile --windowed --name GelirTakip baslat.py
 ```
 
-Çıktı: `dist\GelirTakip.exe`. Veriler yine `~/.gelir_takip/gelir.db` dosyasında tutulur, yani exe'yi
-taşımak ya da yeniden derlemek kayıtları etkilemez. `baslat.py` yalnızca PyInstaller giriş noktasıdır.
+Çıktı `dist\GelirTakip.exe` olur. Veriler yine `~/.gelir_takip/gelir.db` dosyasında tutulduğu için exe'yi taşımak ya da yeniden derlemek kayıtlarını etkilemez.
 
-## Testleri çalıştırma
+## 🏗️ Mimari
+
+Arayüz ile iş mantığı baştan ayrı tutuldu. Arayüz yalnızca `ButceServisi` ve `formatting` ile konuşur; SQLite'ı ya da hesaplamayı bilmez. Böylece ileride PySide6 arayüzüne geçerken yalnızca `ui_*` klasörü yeniden yazılacak.
 
 ```
-cd gelir-takip
+gelir_takip/
+├── models.py       Gider / ek gelir kaydı, geçerlilik başlangıcı olan maaş, doğrulama
+├── formatting.py   1.234,56 ₺ ve GG.AA.YYYY biçimleme / ayrıştırma
+├── db.py           SQLite: gelir, gider, maas tabloları (tutarlar kuruş cinsinden tamsayı)
+├── hesaplama.py    Aylık özet, bütçe (kalan, harcama oranı), ay karşılaştırma
+├── servis.py       Arayüzlerin tek giriş noktası (ButceServisi)
+├── demo.py         --demo için örnek veri
+└── ui_tk/          Tkinter arayüzü (ana pencere, formlar, özet sekmesi, grafikler, tema)
+tests/              pytest testleri
+baslat.py           PyInstaller giriş noktası
+```
+
+## 🧪 Testler
+
+```bash
+pip install -r requirements.txt
 python -m pytest
 ```
 
-## Yol haritası
+## 🗺️ Yol haritası
 
-| # | Adım | Durum |
-|---|------|-------|
-| 1 | Gereksinim ve veri modeli | ✅ |
-| 2 | Proje iskeleti | ✅ |
-| 3 | Veri katmanı (SQLite) | ✅ |
-| 4 | İş mantığı + testler | ✅ |
-| 5 | Tkinter: ana pencere, ay seçici, gelir tablosu | ✅ |
-| 6 | Tkinter: maaş formu + gider / ek gelir formu (ekle / düzenle / sil) | ✅ |
-| 7 | Tkinter: ayrıntılı özet (önceki ayla karşılaştırma, harcama oranı, kategori dağılımı) + Tümünü Sil | ✅ |
-| 8 | CSV dışa / içe aktarma | ⏭ ertelendi |
-| 9 | Tkinter sürümünü cilalama ve gözden geçirme (sıralama, hata pencereleri, para girişi düzeltmeleri, maaş geçmişi) | ✅ |
-| 10 | PySide6 tasarım kararları (tema, yerleşim, grafikler) | ⏳ |
-| 11 | PySide6 arayüzü (`ui_qt/`) | ⏳ |
-| 12 | Paketleme (PyInstaller ile .exe, Tkinter sürümü) | ✅ |
+- [x] Veri modeli ve SQLite veri katmanı
+- [x] İş mantığı ve testler
+- [x] Tkinter arayüzü: ay seçici, kayıt tablosu, maaş ve kayıt formları
+- [x] Özet sekmesi: önceki ayla karşılaştırma, harcama oranı, kategori dağılımı
+- [x] Cilalama: Türkçe sıralama, hata pencereleri, para girişi, maaş geçmişi
+- [x] Windows için tek dosya .exe (PyInstaller)
+- [ ] PySide6 ile yeni, profesyonel görünümlü arayüz (`ui_qt/`)
+- [ ] CSV dışa / içe aktarma
